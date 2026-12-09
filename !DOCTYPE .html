@@ -1,0 +1,111 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Location Check-In Form</title>
+    <style>
+        body {
+            font-family: Arial, sans-serif;
+            max-width: 450px;
+            margin: 50px auto;
+            padding: 20px;
+            border: 1px solid #ccc;
+            border-radius: 8px;
+        }
+        .form-group {
+            margin-bottom: 15px;
+        }
+        label {
+            display: block;
+            margin-bottom: 5px;
+            font-weight: bold;
+        }
+        input[type="text"] {
+            width: 100%;
+            padding: 8px;
+            box-sizing: border-box;
+        }
+        button {
+            padding: 10px 15px;
+            cursor: pointer;
+            background-color: #0056b3;
+            color: white;
+            border: none;
+            border-radius: 4px;
+        }
+        button:disabled {
+            background-color: #cccccc;
+        }
+        .status {
+            margin-top: 10px;
+            font-size: 0.9em;
+            color: #333;
+        }
+    </style>
+</head>
+<body>
+
+    <h2>Visitor Check-In</h2>
+    <p>Please enter your name and allow location access to share your check-in coordinates.</p>
+
+    <div class="form-group">
+        <label for="userName">Full Name:</label>
+        <input type="text" id="userName" placeholder="Enter your name" required>
+    </div>
+
+    <div class="form-group">
+        <button type="button" onclick="getLocation()">1. Get My Location</button>
+        <p id="locationStatus" class="status">Location not yet retrieved.</p>
+    </div>
+
+    <div class="form-group">
+        <button type="button" id="sendBtn" onclick="sendEmail()" disabled>2. Send via Email</button>
+    </div>
+
+    <script>
+        let userCoords = "";
+
+        function getLocation() {
+            const status = document.getElementById("locationStatus");
+            
+            if (!navigator.geolocation) {
+                status.textContent = "Geolocation is not supported by your browser.";
+                return;
+            }
+
+            status.textContent = "Requesting permission...";
+
+            // This triggers the browser's built-in permission prompt
+            navigator.geolocation.getCurrentPosition(
+                (position) => {
+                    const lat = position.coords.latitude;
+                    const lon = position.coords.longitude;
+                    userCoords = Latitude: ${lat}, Longitude: ${lon};
+                    status.textContent = Location captured: ${userCoords};
+                    document.getElementById("sendBtn").disabled = false;
+                },
+                (error) => {
+                    status.textContent = "Permission denied or location unavailable.";
+                }
+            );
+        }
+
+        function sendEmail() {
+            const name = document.getElementById("userName").value.trim();
+            if (!name) {
+                alert("Please enter your name first.");
+                return;
+            }
+
+            const recipient = "ngomadalitso48.com"; // Replace with your target email
+            const subject = encodeURIComponent(Check-in from ${name});
+            const body = encodeURIComponent(Name: ${name}\nCoordinates: ${userCoords});
+
+            // Opens the user's email client so they can review and send the message
+            window.location.href = mailto:${recipient}?subject=${subject}&body=${body};
+        }
+    </script>
+
+</body>
+</html>
